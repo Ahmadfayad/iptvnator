@@ -87,6 +87,11 @@
                     }
                     <app-xtream-code-import (addClicked)="closeDialog()" />
                 }
+                @case ('phone') {
+                    <app-phone-setup
+                        (candidateReceived)="onCandidateSelected($event)"
+                    />
+                }
                 @case ('auto') {
                     <app-auto-import
                         [initialText]="autoDetectText()"

@@ -257,7 +257,9 @@
             "METHOD_TEXT_LABEL": "Raw m3u text",
             "METHOD_TEXT_SUB": "For one-off lists or when you only have text",
             "METHOD_AUTO_LABEL": "Auto-detect",
-            "METHOD_AUTO_SUB": "Paste the message from your provider"
+            "METHOD_AUTO_SUB": "Paste the message from your provider",
+            "METHOD_PHONE_LABEL": "From phone",
+            "METHOD_PHONE_SUB": "Scan a QR code and type the details on your phone"
         },
         "FILE_UPLOAD": {
             "DRAG_DROP": "Drop an .m3u or .m3u8 file here",
@@ -384,6 +386,17 @@
             "CONFIDENCE_LOW": "Guess",
             "USE": "Fill the form",
             "M3U_TEXT_NOTE": "Looks like a raw M3U playlist — it will be imported as pasted text."
+        },
+        "PHONE_SETUP": {
+            "QR_LABEL": "QR code that opens the add-source form on your phone",
+            "STEP_SCAN": "Scan this code with your phone camera.",
+            "STEP_FILL": "Choose M3U, Xtream or Stalker and enter the details.",
+            "STEP_CONFIRM": "Come back to the TV and confirm to add it.",
+            "SAME_WIFI": "Your phone must be on the same Wi-Fi network as this TV.",
+            "STARTING": "Preparing the code…",
+            "EXPIRED": "This code expired.",
+            "FAILED": "Could not start phone setup. Check the TV is on your network.",
+            "TRY_AGAIN": "Try again"
         }
     },
     "SETTINGS": {

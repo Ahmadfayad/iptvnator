@@ -1,0 +1,39 @@
+<div class="phone-setup" data-test-id="phone-setup">
+    @switch (state()) {
+        @case ('waiting') {
+            <qrcode
+                class="phone-setup__qr"
+                elementType="svg"
+                [qrdata]="url()"
+                [width]="240"
+                [margin]="4"
+                [attr.aria-label]="'HOME.PHONE_SETUP.QR_LABEL' | translate"
+                role="img"
+            />
+            <ol class="phone-setup__steps">
+                <li>{{ 'HOME.PHONE_SETUP.STEP_SCAN' | translate }}</li>
+                <li>{{ 'HOME.PHONE_SETUP.STEP_FILL' | translate }}</li>
+                <li>{{ 'HOME.PHONE_SETUP.STEP_CONFIRM' | translate }}</li>
+            </ol>
+            <p class="phone-setup__note">
+                {{ 'HOME.PHONE_SETUP.SAME_WIFI' | translate }}
+            </p>
+        }
+        @case ('starting') {
+            <p role="status">{{ 'HOME.PHONE_SETUP.STARTING' | translate }}</p>
+        }
+        @default {
+            <p role="alert">
+                {{
+                    (state() === 'expired'
+                        ? 'HOME.PHONE_SETUP.EXPIRED'
+                        : 'HOME.PHONE_SETUP.FAILED'
+                    ) | translate
+                }}
+            </p>
+            <button mat-flat-button type="button" (click)="start()">
+                {{ 'HOME.PHONE_SETUP.TRY_AGAIN' | translate }}
+            </button>
+        }
+    }
+</div>

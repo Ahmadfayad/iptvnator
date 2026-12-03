@@ -49,6 +49,7 @@ import { TextImportComponent } from '../text-import/text-import.component';
 import { UrlUploadComponent } from '../url-upload/url-upload.component';
 import { UrlXtreamSuggestion } from '../url-upload/url-xtream-suggestion';
 import { XtreamCodeImportComponent } from '../xtream-code-import/xtream-code-import.component';
+import { PhoneSetupComponent } from '../phone-setup/phone-setup.component';
 import { createUrlPlaylistImport } from './url-playlist-import';
 import { createImportDrafts } from './import-drafts';
 
@@ -56,10 +57,18 @@ import { createImportDrafts } from './import-drafts';
  * Flat connection-method model: each entry selects one form without nesting.
  */
 export interface PlaylistMethodOption {
-    value: PlaylistType;
+    value: PlaylistType | 'phone';
     icon: string;
     labelKey: string;
     subKey: string;
+}
+
+/** True inside the Android TV shell, whose loopback server provides the phone-setup endpoints. */
+function isAndroidTvShell(): boolean {
+    const scope = globalThis.window as
+        | (Window & { TvShell?: { postMessage?: unknown } })
+        | undefined;
+    return typeof scope?.TvShell?.postMessage === 'function';
 }
 
 /** The import form a picked auto-detect candidate prefills. */
@@ -86,6 +95,7 @@ const METHOD_BY_CANDIDATE_KIND: Record<
         MatCheckboxModule,
         MatDialogModule,
         MatIcon,
+        PhoneSetupComponent,
         StalkerPortalImportComponent,
         TextImportComponent,
         TranslateModule,
@@ -122,7 +132,7 @@ export class AddPlaylistDialogComponent {
         file: this.fileUpload,
     });
 
-    readonly method = signal<PlaylistType>('url');
+    readonly method = signal<PlaylistType | 'phone'>('url');
     readonly autoImportEpg = signal(true);
     readonly epgEnabled = inject(EpgPreferencesService).enabled;
     readonly isM3uImport = computed(() =>
@@ -155,6 +165,16 @@ export class AddPlaylistDialogComponent {
     // old tab labels is redundant inside a dialog already titled "Add
     // playlist".
     readonly methodOptions: PlaylistMethodOption[] = [
+        ...(isAndroidTvShell()
+            ? [
+                  {
+                      value: 'phone' as const,
+                      icon: 'smartphone',
+                      labelKey: 'HOME.ADD_PLAYLIST.METHOD_PHONE_LABEL',
+                      subKey: 'HOME.ADD_PLAYLIST.METHOD_PHONE_SUB',
+                  },
+              ]
+            : []),
         {
             value: 'url',
             icon: SOURCE_TYPE_ICONS['m3u-url'],
@@ -197,7 +217,7 @@ export class AddPlaylistDialogComponent {
      * Backwards-compatible alias. The template's @switch and the action
      * buttons key off this; keeping the name avoids churn in 5 case branches.
      */
-    readonly playlistType = computed<PlaylistType>(() => this.method());
+    readonly playlistType = computed<PlaylistType | 'phone'>(() => this.method());
     readonly selectedMethod = computed(() =>
         this.methodOptions.find((option) => option.value === this.method())!
     );
@@ -264,14 +284,15 @@ export class AddPlaylistDialogComponent {
         });
     }
 
-    selectMethod(method: PlaylistType): void {
+    selectMethod(method: PlaylistType | 'phone'): void {
         if (method === this.method()) return;
-        this.drafts.capture(this.method());
+        const current = this.method();
+        if (current !== 'phone') this.drafts.capture(current);
         this.urlImport.cancel();
         this.urlImport.clearError();
         this.stalkerImport()?.cancelPendingImport?.();
         this.method.set(method);
-        this.drafts.request(method);
+        if (method !== 'phone') this.drafts.request(method);
     }
 
     private applyPendingPrefill(): void {

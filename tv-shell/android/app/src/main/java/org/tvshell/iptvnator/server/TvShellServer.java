@@ -37,6 +37,7 @@ public final class TvShellServer extends NanoHTTPD {
     private final ShellSite site;
     private final WebBackend backend;
     private final int port;
+    private final PhoneSetup phoneSetup = new PhoneSetup();
     /** Same bound as the upstream web backend (express.json limit 16kb): only tiny JSON bodies are legitimate. */
     private static final long MAX_API_BODY_BYTES = 16 * 1024;
     private static final Charset UTF8 = Charset.forName("UTF-8");
@@ -167,6 +168,25 @@ public final class TvShellServer extends NanoHTTPD {
     public Response serve(IHTTPSession session) {
         String uri = session.getUri();
         try {
+            if (uri.startsWith("/api/phone-setup/")) {
+                // "Add from phone": only the app's own WebView reaches this loopback listener.
+                String action = uri.substring("/api/phone-setup/".length());
+                Method m = session.getMethod();
+                String json;
+                if ("start".equals(action) && Method.POST.equals(m)) {
+                    json = phoneSetup.start();
+                } else if ("poll".equals(action) && Method.GET.equals(m)) {
+                    json = phoneSetup.poll();
+                } else if ("stop".equals(action) && Method.POST.equals(m)) {
+                    phoneSetup.stop();
+                    json = "{\"status\":\"idle\"}";
+                } else {
+                    return error(Response.Status.NOT_FOUND, "Not found");
+                }
+                Response response = newFixedLengthResponse(status(200), "application/json; charset=utf-8", json);
+                response.addHeader("Cache-Control", "no-store");
+                return response;
+            }
             if (uri.startsWith("/api")) {
                 String sub = uri.substring(4);
                 String body = null;
